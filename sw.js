@@ -1,4 +1,4 @@
-const CACHE = 'client-timer-v3';
+const CACHE = 'client-timer-v4';
 const ASSETS = [
   './index.html',
   './reports.html',
