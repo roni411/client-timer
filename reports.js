@@ -421,18 +421,17 @@ document.getElementById('btn-save-manual').addEventListener('click', () => {
 // ═══════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════
-const signinOverlay  = document.getElementById('signin-overlay');
-const overlayIcon    = document.getElementById('overlay-icon');
-const overlaySub     = document.getElementById('overlay-sub');
-const btnPickFile    = document.getElementById('btn-pick-file');
-const btnAllowAccess = document.getElementById('btn-allow-access');
+const signinOverlay = document.getElementById('signin-overlay');
+const overlayIcon   = document.getElementById('overlay-icon');
+const overlaySub    = document.getElementById('overlay-sub');
+const btnSignin     = document.getElementById('btn-signin');
 
 async function onSignedIn() {
   signinOverlay.style.display = 'none';
   try {
     const [clients, entries] = await Promise.all([FileStore.readClients(), FileStore.readEntries()]);
     allEntries = entries;
-    const fromFile = clients.length > 0 ? clients : load('ct_clients', []);
+    const fromFile    = clients.length > 0 ? clients : load('ct_clients', []);
     const fromEntries = [...new Set(entries.map(e => e.client).filter(Boolean))];
     allClients = fromFile.length > 0 ? fromFile : fromEntries;
   } catch (err) {
@@ -449,33 +448,35 @@ async function onSignedIn() {
 
 function showOverlay(status) {
   signinOverlay.style.display = 'flex';
-  if (status === 'need-permission') {
-    overlayIcon.textContent = '🔓';
-    overlaySub.innerHTML = `נדרשת גישה לקובץ:<br><strong>${FileStore.getFilename()}</strong>`;
-    btnPickFile.style.display    = 'none';
-    btnAllowAccess.style.display = '';
+  if (status === 'loading') {
+    overlayIcon.textContent = '⏳';
+    overlaySub.textContent  = 'מתחבר...';
+    btnSignin.style.display = 'none';
   } else {
-    overlayIcon.textContent  = '📁';
-    overlaySub.textContent   = 'בחרי קובץ Excel שישמש לשמירת הנתונים';
-    btnPickFile.style.display    = '';
-    btnAllowAccess.style.display = 'none';
+    overlayIcon.textContent = '☁️';
+    overlaySub.textContent  = 'התחברי עם Google כדי לשמור ולגשת לנתונים';
+    btnSignin.style.display = '';
   }
 }
 
-btnPickFile.addEventListener('click', async () => {
-  const result = await FileStore.pickFile();
-  if (result === 'ready') onSignedIn();
-});
-
-btnAllowAccess.addEventListener('click', async () => {
-  const granted = await FileStore.requestPermission();
-  if (granted) onSignedIn();
-  else alert('לא ניתנה גישה לקובץ');
-});
+btnSignin.addEventListener('click', () => Sheets.signIn());
 
 window.addEventListener('load', async () => {
-  showOverlay('no-file');
-  const status = await FileStore.init();
-  if (status === 'ready') onSignedIn();
-  else showOverlay(status);
+  showOverlay('loading');
+
+  Sheets.onReauthNeeded = () => showOverlay('signin');
+
+  Sheets.init(async (signedIn) => {
+    if (signedIn) {
+      try {
+        await FileStore.init();
+        onSignedIn();
+      } catch (e) {
+        console.error('Drive init failed:', e);
+        showOverlay('signin');
+      }
+    } else {
+      showOverlay('signin');
+    }
+  });
 });

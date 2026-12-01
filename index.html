@@ -9,9 +9,6 @@
 </head>
 <body>
 
-<!-- SheetJS for Excel read/write -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
 <div id="app">
 
   <!-- ════ PANEL: IDLE ════ -->
@@ -94,19 +91,19 @@
   <button id="btn-allow-notif">אפשרי</button>
 </div>
 
-<!-- ════ FILE ACCESS OVERLAY ════ -->
+<!-- ════ SIGN-IN OVERLAY ════ -->
 <div id="signin-overlay" style="display:none">
   <div class="signin-box">
-    <div class="signin-icon" id="overlay-icon">📁</div>
+    <div class="signin-icon" id="overlay-icon">☁️</div>
     <div class="signin-title">Client Timer</div>
-    <div class="signin-sub" id="overlay-sub">בחרי קובץ Excel שישמש לשמירת הנתונים</div>
-    <button class="signin-btn" id="btn-pick-file">פתחי קובץ קיים</button>
-    <button class="signin-btn" id="btn-allow-access" style="display:none">פתחי את הקובץ</button>
-    <button class="signin-btn-secondary" id="btn-pick-other" style="display:none">בחרי קובץ אחר</button>
+    <div class="signin-sub" id="overlay-sub">התחברי עם Google כדי לשמור ולגשת לנתונים</div>
+    <button class="signin-btn" id="btn-signin">התחברי עם Google</button>
   </div>
 </div>
 
+<script src="sheets.js"></script>
 <script src="storage.js"></script>
 <script src="app.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ const SHEETS_CONFIG = {
   CLIENT_ID:  '248217114537-j8nnjnqb8q5cd8oktaqc8cgjgl5v5ihs.apps.googleusercontent.com',
   SHEET_ID:   '1rwPa0q1qAOODU65ws29rCJAEAFPh4NmOI_CIPOZyOpY',
   SHEET_NAME: 'Sheet1',
-  SCOPE:      'https://www.googleapis.com/auth/spreadsheets'
+  SCOPE:      'https://www.googleapis.com/auth/drive.file'
 };
 
 const API_BASE   = `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_CONFIG.SHEET_ID}`;
@@ -87,6 +87,8 @@ const Sheets = {
   isSignedIn() {
     return !!_token && _tokenExpiry > Date.now();
   },
+
+  getToken() { return _token; },
 
   // ── Internal fetch ────────────────────
   async _fetch(url, opts = {}) {

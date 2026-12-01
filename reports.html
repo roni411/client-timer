@@ -7,20 +7,18 @@
   <link rel="stylesheet" href="reports.css">
   <!-- SheetJS for Excel read/write -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
-<!-- FILE ACCESS OVERLAY -->
+<!-- SIGN-IN OVERLAY -->
 <div id="signin-overlay" style="display:none;position:fixed;inset:0;background:#f4f6fb;z-index:100;align-items:center;justify-content:center">
   <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:32px">
-    <div style="font-size:40px" id="overlay-icon">📁</div>
+    <div style="font-size:40px" id="overlay-icon">☁️</div>
     <div style="font-size:20px;font-weight:700">דוחות זמן</div>
-    <div style="font-size:13px;color:#9ca3af;margin-bottom:8px" id="overlay-sub">בחרי קובץ Excel שישמש לשמירת הנתונים</div>
-    <button id="btn-pick-file" style="padding:11px 20px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
-      בחרי / צרי קובץ
-    </button>
-    <button id="btn-allow-access" style="display:none;padding:11px 20px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
-      פתחי את הקובץ
+    <div style="font-size:13px;color:#9ca3af;margin-bottom:8px" id="overlay-sub">התחברי עם Google כדי לשמור ולגשת לנתונים</div>
+    <button id="btn-signin" style="padding:11px 20px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+      התחברי עם Google
     </button>
   </div>
 </div>
@@ -116,6 +114,7 @@
     </table>
   </div>
 
+<script src="sheets.js"></script>
 <script src="storage.js"></script>
 <script src="reports.js"></script>
 </body>

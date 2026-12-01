@@ -386,12 +386,10 @@ document.getElementById('btn-allow-notif').addEventListener('click', () => {
 // ═══════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════
-const signinOverlay  = document.getElementById('signin-overlay');
-const overlayIcon    = document.getElementById('overlay-icon');
-const overlaySub     = document.getElementById('overlay-sub');
-const btnPickFile    = document.getElementById('btn-pick-file');
-const btnAllowAccess = document.getElementById('btn-allow-access');
-const btnPickOther   = document.getElementById('btn-pick-other');
+const signinOverlay = document.getElementById('signin-overlay');
+const overlayIcon   = document.getElementById('overlay-icon');
+const overlaySub    = document.getElementById('overlay-sub');
+const btnSignin     = document.getElementById('btn-signin');
 
 async function onReady() {
   signinOverlay.style.display = 'none';
@@ -427,53 +425,41 @@ async function onReady() {
 
 function showOverlay(status) {
   signinOverlay.style.display = 'flex';
-  if (status === 'need-permission') {
-    overlayIcon.textContent = '🔓';
-    overlaySub.innerHTML = `נדרשת גישה לקובץ:<br><strong>${FileStore.getFilename()}</strong>`;
-    btnPickFile.style.display    = 'none';
-    btnAllowAccess.style.display = '';
-    btnPickOther.style.display   = '';
-  } else if (status === 'pick-other') {
-    overlayIcon.textContent = '⚠️';
-    overlaySub.innerHTML = `לא ניתן לפתוח את הקובץ.<br>בחרי את הקובץ ידנית:`;
-    btnPickFile.style.display    = 'none';
-    btnAllowAccess.style.display = 'none';
-    btnPickOther.style.display   = '';
+  if (status === 'loading') {
+    overlayIcon.textContent = '⏳';
+    overlaySub.textContent  = 'מתחבר...';
+    btnSignin.style.display = 'none';
   } else {
-    overlayIcon.textContent  = '📁';
-    overlaySub.textContent   = 'בחרי קובץ Excel שישמש לשמירת הנתונים';
-    btnPickFile.style.display    = '';
-    btnAllowAccess.style.display = 'none';
-    btnPickOther.style.display   = 'none';
+    overlayIcon.textContent = '☁️';
+    overlaySub.textContent  = 'התחברי עם Google כדי לשמור ולגשת לנתונים';
+    btnSignin.style.display = '';
   }
 }
 
-btnPickFile.addEventListener('click', async () => {
-  const result = await FileStore.openFile();
-  if (result === 'ready') onReady();
-});
-
-btnAllowAccess.addEventListener('click', async () => {
-  const granted = await FileStore.requestPermission();
-  if (granted) onReady();
-  else showOverlay('pick-other');
-});
-
-btnPickOther.addEventListener('click', async () => {
-  const result = await FileStore.openFile();
-  if (result === 'ready') onReady();
-});
+btnSignin.addEventListener('click', () => Sheets.signIn());
 
 async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  showOverlay('no-file'); // show overlay while checking
+  showOverlay('loading');
 
-  const status = await FileStore.init();
-  if (status === 'ready') onReady();
-  else showOverlay(status);
+  Sheets.onReauthNeeded = () => showOverlay('signin');
+
+  Sheets.init(async (signedIn) => {
+    if (signedIn) {
+      try {
+        await FileStore.init();
+        onReady();
+      } catch (e) {
+        console.error('Drive init failed:', e);
+        showOverlay('signin');
+      }
+    } else {
+      showOverlay('signin');
+    }
+  });
 }
 
 init();
