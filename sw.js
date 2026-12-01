@@ -1,19 +1,10 @@
-const CACHE = 'client-timer-v6';
-const ASSETS = [
-  './index.html',
-  './reports.html',
-  './style.css',
-  './reports.css',
-  './app.js',
-  './reports.js',
-  './icon.svg',
-  './manifest.json'
-];
+'use strict';
+
+const CACHE  = 'client-timer-v7';
+const STATIC = ['./style.css', './reports.css', './icon.svg', './manifest.json'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(ASSETS))
-  );
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC)));
   self.skipWaiting();
 });
 
@@ -27,7 +18,12 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
-  );
+  const url = new URL(e.request.url);
+  // HTML and JS — always from network, fallback to cache
+  if (url.pathname.endsWith('.html') || url.pathname.endsWith('.js')) {
+    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    return;
+  }
+  // Static assets — cache first
+  e.respondWith(caches.match(e.request).then(cached => cached || fetch(e.request)));
 });
