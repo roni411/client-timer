@@ -46,6 +46,10 @@ const Sheets = {
 
   // ── Init ──────────────────────────────
   init(onReady) {
+    if (typeof google === 'undefined' || !google.accounts) {
+      setTimeout(() => this.init(onReady), 100);
+      return;
+    }
     _tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: SHEETS_CONFIG.CLIENT_ID,
       scope:     SHEETS_CONFIG.SCOPE,
